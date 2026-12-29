@@ -1,0 +1,44 @@
+---
+/**
+ * The opening: hero and x-ray reveal as one continuous pinned shot.
+ *
+ * These were two sections and the join was a visible jump, because a screenshot cannot hand off
+ * between two independent sticky containers. Now one stage owns the whole move:
+ *
+ *   0.00 - 0.14  hero copy holds; the frame sits in the lower third, angled and cropped
+ *   0.14 - 0.34  copy lifts away, the frame rises and flattens to fill the screen
+ *   0.34 - 0.70  the screenshot wipes downward, revealing the code beneath it
+ *   0.70 - 1.00  code holds, the closing line arrives, everything drifts up and out
+ *
+ * The code is real KeystrokesMod source, highlighted at build time by Shiki. Highlighting has to
+ * happen here rather than in the React island: Shiki's highlighter is a build-time-only Node
+ * dependency, and the island is what GSAP's scroll-driven animation actually lives in.
+ */
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+import { getImage } from 'astro:assets';
+import { codeToHtml } from 'shiki';
+import hudShot from '../../assets/screenshots/main_menu.png';
+import OpeningStage from './OpeningStage';
+
+// Used as the video's poster: a frame in place immediately, before the loop has downloaded.
+const posterImage = await getImage({ src: hudShot, width: 1920, quality: 80 });
+
+// The actual file, read at build time rather than pasted in. It is 200-odd lines, which is the
+// point: the reveal scrolls the whole thing past, so what you see is a real source file and not a
+// tidied-up excerpt chosen to look good.
+const SOURCE_PATH = fileURLToPath(
+	new URL(
+		'../../../../matcha-client/src/main/java/matchaclient/client/mod/mods/KeystrokesMod.java',
+		import.meta.url,
+	),
+);
+
+const SOURCE = await readFile(SOURCE_PATH, 'utf8');
+
+// Highlighted during the build, so no highlighter ships to the browser.
+const highlighted = await codeToHtml(SOURCE, { lang: 'java', theme: 'github-dark-default' });
+---
+
+<OpeningStage client:load highlightedCode={highlighted} posterSrc={posterImage.src} />

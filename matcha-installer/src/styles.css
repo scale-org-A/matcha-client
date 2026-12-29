@@ -1,0 +1,497 @@
+:root {
+  /* Matches matcha-client/src/main/java/matchaclient/client/ui/Theme.java: same greens, same
+     green-tinted near-black surfaces, same danger red, so the installer reads as the same product
+     as the client it's installing rather than a generic dark-blue tool UI. */
+  --bg: #101410;
+  --bg-panel: #1b1e1b;
+  --bg-panel-2: #252925;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f2f4f2;
+  --text-muted: rgba(242, 244, 242, 0.59);
+  --accent: #7cb342;
+  --accent-hover: #9ccc65;
+  --accent-active: #33691e;
+  --accent-on: #12210a;
+  --error-bg: #3a1e1a;
+  --error-text: #f0a89f;
+
+  font-family: "Segoe UI", -apple-system, "Inter", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+}
+
+.app {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#confetti-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* Custom titlebar, replacing the OS chrome (decorations: false in tauri.conf.json). */
+.titlebar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  background: var(--bg);
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.titlebar-mark {
+  font-size: 14px;
+}
+
+.titlebar-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.titlebar-button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  width: 32px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.titlebar-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.titlebar-button.close:hover {
+  background: #e0574a;
+  color: #ffffff;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 12px 32px 24px;
+}
+
+.logo-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.logo-mark {
+  font-size: 44px;
+  line-height: 1;
+  filter: drop-shadow(0 0 22px rgba(156, 204, 101, 0.4));
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.logo-mark.is-success {
+  filter: drop-shadow(0 0 26px rgba(156, 204, 101, 0.55));
+  transform: scale(1.08);
+}
+
+.logo-lockup h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  transition: color 0.3s ease;
+}
+
+.logo-lockup h1.is-success {
+  color: var(--accent-hover);
+}
+
+.success-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.info-panel {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.info-panel.is-fading {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: right;
+}
+
+.channel-select {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 26px 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b93a7' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.channel-select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.path-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail-value.path {
+  font-family: "SF Mono", Consolas, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+.change-path-button {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.change-path-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.option-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 2px 2px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.option-row input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.option-box {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-panel);
+  position: relative;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.option-box::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.option-row input:checked + .option-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.option-row input:checked + .option-box::after {
+  opacity: 1;
+}
+
+.option-label {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.error {
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--error-bg);
+  color: var(--error-text);
+  font-size: 12.5px;
+}
+
+/* Same shape as .error, but neutral-colored: for "we couldn't confirm this worked" states that
+   aren't necessarily failures (e.g. the launcher may just be slow to start). */
+.notice {
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.bottom-bar {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.install-button {
+  position: relative;
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 32px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--bg-panel-2);
+  cursor: pointer;
+  width: 100%;
+  max-width: 340px;
+  overflow: hidden;
+  isolation: isolate;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.install-button.is-fading {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  pointer-events: none;
+}
+
+.install-button:not(.is-progressing) {
+  background: var(--accent);
+  box-shadow: 0 0 16px 2px rgba(156, 204, 101, 0.55);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.install-button:not(.is-progressing):hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.install-button:not(.is-progressing):active:not(:disabled) {
+  background: var(--accent-active);
+  color: var(--text);
+}
+
+.install-button:disabled:not(.is-progressing) {
+  background: var(--bg-panel-2);
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Progressing: the button's own background is the dark track color -- that's the "not yet
+   filled" color, covered from the right by the glowing green fill (below) as progress advances. */
+.install-button.is-progressing {
+  background: var(--bg-panel-2);
+  color: var(--text);
+}
+
+/* Success state stays on the same dark track color, now fully covered by the fill (100% green) --
+   setInstalled() fades this button out and swaps in .launch-button instead of restyling further. */
+.install-button.is-success {
+  background: var(--bg-panel-2);
+  color: var(--text);
+  cursor: default;
+}
+
+.install-button.is-success:disabled {
+  color: var(--text);
+}
+
+/* Determinate progress rendered as a glowing green fill clipped inside the button itself: it
+   covers the completed portion (growing from the left) and shrinks from the right as the dark
+   track (base, above) is progressively covered. */
+.install-button-fill {
+  position: absolute;
+  inset: 0;
+  right: auto;
+  z-index: 1;
+  background: var(--accent);
+  box-shadow: 0 0 16px 2px rgba(156, 204, 101, 0.55);
+  width: 0%;
+  transition: width 0.08s linear;
+}
+
+.install-button-label {
+  position: relative;
+  z-index: 2;
+}
+
+.launch-button {
+  position: absolute;
+  inset: 14px 24px;
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 32px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text);
+  /* Same green as the install button's idle state, so every green button in the flow reads as
+     the same color rather than stepping up in brightness at the end. */
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(156, 204, 101, 0.3);
+  cursor: pointer;
+  width: calc(100% - 48px);
+  max-width: 340px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.launch-button.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.launch-button:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 14px rgba(156, 204, 101, 0.4);
+}
+
+.launch-button:active {
+  background: var(--accent-active);
+  box-shadow: 0 0 8px rgba(156, 204, 101, 0.25);
+}
+
+.launch-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.launch-button.is-launched {
+  background: var(--bg-panel-2);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+/* Intentionally locked to this dark, green-tinted theme regardless of system preference, matching
+   matcha-client's own UI, which does the same. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #101410;
+    --bg-panel: #1b1e1b;
+    --bg-panel-2: #252925;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f2f4f2;
+    --text-muted: rgba(242, 244, 242, 0.59);
+  }
+}

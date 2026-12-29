@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Opening from '../components/sections/Opening.astro';
+import Pitch from '../components/sections/Pitch.astro';
+import Capes from '../components/sections/Capes.astro';
+import Install from '../components/sections/Install.astro';
+import Download from '../components/sections/Download.astro';
+import { SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION } from '../consts';
+---
+
+<Base title={`${SITE_TITLE} — ${SITE_TAGLINE}`} description={SITE_DESCRIPTION}>
+	{/*
+		Every stage below is pinned and scroll-driven, and each one hands off while still in
+		motion, so the page reads as one continuous presentation rather than a stack of sections.
+	*/}
+	<Opening />
+	<Pitch />
+	<Capes />
+	<Install />
+	<Download />
+</Base>

@@ -1,0 +1,123 @@
+.capes {
+	height: calc(100svh + 3000px);
+	background-color: var(--color-bg);
+}
+
+.capes-pin {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: clamp(2rem, 6vh, 4rem);
+	height: 100svh;
+	overflow: hidden;
+}
+
+/* --- Copy -------------------------------------------------------------------------- */
+
+.capes-copy {
+	display: grid;
+}
+
+.capes-line {
+	grid-area: 1 / 1;
+	max-width: 32rem;
+	opacity: 0;
+}
+
+.capes-link {
+	color: var(--color-matcha-bright);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.capes-link:hover {
+	color: var(--color-ink);
+}
+
+/* --- Belt -------------------------------------------------------------------------- */
+
+.capes-track {
+	position: relative;
+}
+
+/* The belt holds the repeated copies and carries the wrapping transform. */
+.capes-belt {
+	display: flex;
+	width: max-content;
+	transform: translate3d(var(--drift, 0), 0, 0);
+	will-change: transform;
+}
+
+.capes-row {
+	display: flex;
+	gap: clamp(1rem, 2.5vw, 2rem);
+	margin: 0;
+	/* Half the gap on each side, so the seam between two copies is spaced like every other
+	   pair of capes and the wrap is invisible. */
+	padding: 0 clamp(0.5rem, 1.25vw, 1rem);
+	list-style: none;
+}
+
+.cape {
+	flex-shrink: 0;
+	width: clamp(7rem, 12vw, 10rem);
+}
+
+.cape-art {
+	position: relative;
+	aspect-ratio: 10 / 16;
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--color-line);
+	border-radius: var(--radius-lg);
+	background-color: var(--color-surface);
+	overflow: hidden;
+}
+
+.cape-flat {
+	width: 60%;
+	height: auto;
+	image-rendering: pixelated;
+}
+
+.cape-name {
+	margin-top: 0.75rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--color-ink-faint);
+	text-align: center;
+}
+
+.capes.is-reduced {
+	height: auto;
+}
+
+.capes.is-reduced .capes-pin {
+	position: static;
+	height: auto;
+	padding-block: clamp(4rem, 10vh, 7rem);
+}
+
+.capes.is-reduced .capes-copy {
+	gap: 3rem;
+}
+
+.capes.is-reduced .capes-line {
+	grid-area: auto;
+	opacity: 1;
+}
+
+/* No drift; one copy, scrolled by hand if it overflows. */
+.capes.is-reduced .capes-track {
+	overflow-x: auto;
+}
+
+.capes.is-reduced .capes-belt {
+	transform: none;
+}
+
+.capes.is-reduced .capes-row[data-copy='2'],
+.capes.is-reduced .capes-row[data-copy='3'] {
+	display: none;
+}

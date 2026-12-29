@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mc-presence }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: mc-presence } }
+  template:
+    metadata: { labels: { app: mc-presence } }
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: server
+        image: ghcr.io/your-org/mc-presence:latest
+        ports: [{ name: tls, containerPort: 8443 }]
+        env:
+        - { name: LISTEN_ADDR, value: ":8443" }
+        - { name: NODE_ID, valueFrom: { fieldRef: { fieldPath: metadata.uid } } }
+        - { name: REDIS_ADDR, value: "redis.example.internal:6379" }
+        - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: mc-presence, key: redis-password } } }
+        - { name: TLS_CERT_FILE, value: "/tls/tls.crt" }
+        - { name: TLS_KEY_FILE, value: "/tls/tls.key" }
+        resources: { requests: { cpu: "500m", memory: "512Mi" }, limits: { cpu: "4", memory: "2Gi" } }
+        volumeMounts: [{ name: tls, mountPath: /tls, readOnly: true }]
+      volumes: [{ name: tls, secret: { secretName: mc-presence-tls } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mc-presence }
+spec:
+  type: LoadBalancer
+  selector: { app: mc-presence }
+  ports: [{ name: tls, port: 8443, targetPort: tls, protocol: TCP }]

@@ -1,0 +1,10 @@
+---
+import { getImage } from 'astro:assets';
+import PitchStage from './PitchStage';
+import hudPoster from '../../assets/screenshots/hud_editor_poster.png';
+
+// Used as the video's poster: a frame in place immediately, before the loop has downloaded.
+const posterImage = await getImage({ src: hudPoster, width: 1920, quality: 80 });
+---
+
+<PitchStage client:load posterSrc={posterImage.src} />

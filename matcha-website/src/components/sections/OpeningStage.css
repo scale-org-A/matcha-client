@@ -1,0 +1,246 @@
+.opening {
+	/* Long runway: this stage carries the hero, the rise, the wipe and then the whole file
+	   scrolling past. Matches the ScrollTrigger end="+=6200" in OpeningStage.tsx. */
+	height: calc(100svh + 6200px);
+	background-color: var(--color-bg);
+}
+
+.opening-pin {
+	position: relative;
+	height: 100svh;
+	overflow: hidden;
+}
+
+/* --- Hero copy --------------------------------------------------------------------- */
+
+.hero-copy {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 3;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* Sits in the upper portion, leaving the lower third to the frame. */
+	padding-top: clamp(5rem, 14vh, 9rem);
+	text-align: center;
+
+	opacity: calc(1 - var(--hero-out, 0));
+	transform: translateY(calc(var(--hero-out, 0) * -60px));
+}
+
+.hero-mark {
+	margin-bottom: 1.5rem;
+}
+
+.hero-title {
+	font-family: var(--font-display);
+	font-size: clamp(2.5rem, 8vw, 5.5rem);
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.04em;
+	text-shadow: 0 2px 30px rgba(16, 20, 16, 0.95);
+}
+
+.hero-sub {
+	max-width: 30rem;
+	margin-top: 1.25rem;
+	font-family: var(--font-sans);
+	font-size: clamp(0.9375rem, 1.6vw, 1.125rem);
+	font-weight: 500;
+	line-height: 1.6;
+	color: var(--color-ink-muted);
+	text-shadow: 0 1px 20px rgba(16, 20, 16, 0.95);
+}
+
+.hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 2rem;
+}
+
+/* --- The frame --------------------------------------------------------------------- */
+
+/* Interpolated between two states with --rise:
+     0 -- inset from the edges, sitting in the lower third, tilted back
+     1 -- full bleed, flat, filling the viewport
+   Driving it with inset and rotate rather than scale keeps the screenshot's own pixels at
+   their natural size, so nothing softens as it grows. */
+.frame {
+	position: absolute;
+	z-index: 1;
+	left: calc((1 - var(--rise, 0)) * 8vw);
+	right: calc((1 - var(--rise, 0)) * 8vw);
+	top: calc(52svh - var(--rise, 0) * 52svh);
+	bottom: calc((1 - var(--rise, 0)) * -14svh);
+	perspective: 1400px;
+}
+
+.frame-inner {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+
+	border: 1px solid rgba(255, 255, 255, calc(0.14 * (1 - var(--rise, 0))));
+	border-radius: calc((1 - var(--rise, 0)) * 18px);
+	transform: rotateX(calc((1 - var(--rise, 0)) * 9deg));
+	transform-origin: 50% 100%;
+	background-color: var(--color-bg-deep);
+}
+
+/* Layer 1: code. */
+.frame-code {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background-color: var(--color-bg-deep);
+}
+
+.frame-code pre {
+	/* Top-aligned and offset rather than centred: the file is far taller than the frame, and
+	   the reveal scrolls it past. */
+	position: absolute;
+	inset: 0 0 auto;
+	margin: 0;
+	padding: 0 clamp(1.25rem, 4vw, 4rem);
+	/* Shiki ships its theme's background; the site's flat surface wins. */
+	background-color: transparent !important;
+	font-family: var(--font-mono);
+	/* Ordinary reading size. The impression comes from the amount of code going past, not from
+	   the type being large. */
+	font-size: clamp(0.6875rem, 0.92vw, 0.875rem);
+	line-height: 1.75;
+	transform: translate3d(0, calc(var(--code-scroll, 0) * -1px), 0);
+	will-change: transform;
+}
+
+.frame-code code {
+	font-family: inherit;
+}
+
+/* Layer 2: the screenshot, cut away from the top downwards. */
+.frame-shot {
+	position: absolute;
+	inset: 0;
+	clip-path: inset(0 0 calc(var(--wipe, 0) * 100%) 0);
+}
+
+.frame-shot video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center center;
+}
+
+/* The cut line, so the wipe reads as a slice rather than a fade. */
+.frame-seam {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: calc((1 - var(--wipe, 0)) * 100%);
+	height: 2px;
+	background-color: var(--color-matcha-bright);
+	opacity: calc(min(var(--wipe, 0) * 10, 1) * min((1 - var(--wipe, 0)) * 10, 1));
+}
+
+/* --- Reveal captions --------------------------------------------------------------- */
+
+.reveal-copy {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	display: grid;
+	place-items: end center;
+	width: 100%;
+	height: 100%;
+	padding-bottom: clamp(3.5rem, 11vh, 7rem);
+	text-align: center;
+	pointer-events: none;
+}
+
+.reveal-line {
+	grid-area: 1 / 1;
+	max-width: 34rem;
+	opacity: 0;
+	will-change: opacity, transform;
+}
+
+.reveal-title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: clamp(1.875rem, 4.4vw, 3rem);
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	text-shadow: 0 2px 30px rgba(16, 20, 16, 0.95);
+}
+
+.reveal-sub {
+	max-width: 30rem;
+	margin: 0.75rem auto 0;
+	font-family: var(--font-sans);
+	font-size: clamp(1rem, 1.8vw, 1.125rem);
+	font-weight: 500;
+	line-height: 1.6;
+	color: var(--color-ink-muted);
+	text-shadow: 0 1px 20px rgba(16, 20, 16, 0.95);
+}
+
+/* --- Reduced motion ---------------------------------------------------------------- */
+/* No pin and no scroll curves: the hero and a half-open frame simply stack. */
+.opening.is-reduced {
+	height: auto;
+}
+
+.opening.is-reduced .opening-pin {
+	position: static;
+	height: auto;
+	padding-block: clamp(3rem, 8vh, 5rem);
+}
+
+.opening.is-reduced .hero-copy {
+	position: static;
+	padding-top: 0;
+	opacity: 1;
+	transform: none;
+}
+
+.opening.is-reduced .frame {
+	position: static;
+	margin-top: 3rem;
+	height: 60svh;
+	perspective: none;
+	opacity: 1;
+	transform: none;
+}
+
+.opening.is-reduced .frame-inner {
+	border-radius: 14px;
+	border-color: var(--color-line);
+	transform: none;
+}
+
+.opening.is-reduced .frame-shot {
+	clip-path: inset(0 0 50% 0);
+}
+
+.opening.is-reduced .frame-seam {
+	top: 50%;
+	opacity: 1;
+}
+
+.opening.is-reduced .reveal-copy {
+	position: static;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-top: 2rem;
+}
+
+.opening.is-reduced .reveal-line {
+	grid-area: auto;
+	opacity: 1;
+}

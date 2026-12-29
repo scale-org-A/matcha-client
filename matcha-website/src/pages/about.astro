@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import { MODULES, REPO, REPO_CONTRIBUTING, REPO_LICENSE, SITE_TITLE } from '../consts';
+---
+
+<Base
+	title={`About — ${SITE_TITLE}`}
+	description="What Matcha is, who it is for, and what it deliberately is not."
+>
+	<article class="page">
+		<div class="shell page-inner">
+			<header class="page-head">
+				<p class="eyebrow">About</p>
+				<h1 class="display-2">What this is</h1>
+				<p class="lede">
+					Matcha is an open-source Minecraft 1.8.9 client. The client, the matching server, the
+					presence backend, the build tooling and the installer all live in one public
+					repository, under a licence that lets you read, modify and redistribute them.
+				</p>
+			</header>
+
+			<section class="prose">
+				<h2>Who it is for</h2>
+				<p>
+					Players who want a focused set of PvP and quality-of-life mods without a store
+					attached. People who would rather run software they can inspect. Anyone who wants
+					cosmetics without paying for them, and anyone who would like to make some.
+				</p>
+
+				<h2>What it deliberately is not</h2>
+				<p>
+					It is not a replacement for your launcher. It is not trying to have the most mods, or
+					support the most Minecraft versions, or beat established clients on polish. Those are
+					real advantages that Lunar and Badlion have earned, and pretending otherwise would be
+					easy to disprove.
+				</p>
+				<p>
+					It is also not a business. There is nothing to buy, no rank to upgrade to, and no
+					account to create. That is a deliberate constraint rather than a stage the project is
+					waiting to grow out of.
+				</p>
+
+				<h2>How it is built</h2>
+				<p>
+					Development happens in public. Features arrive as pull requests, discussion happens in
+					issues, and releases are tagged with notes. If you want to know why something works
+					the way it does, the commit that made it work that way is available.
+				</p>
+
+				<ul class="module-list">
+					{
+						MODULES.map((mod) => (
+							<li>
+								<a href={`${REPO}/tree/main/${mod.name}`} rel="noopener">
+									<code>{mod.name}</code>
+									<span>{mod.blurb}</span>
+									<em>{mod.lang}</em>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+
+				<h2>Getting involved</h2>
+				<p>
+					Cosmetics need artists, the client needs Java developers, the backend needs Rust
+					developers, and all of it needs people willing to report what is broken. The
+					<a href={REPO_CONTRIBUTING}>contributing guide</a> is the place to start, and the
+					<a href={REPO_LICENSE}>licence</a> explains what you are allowed to do with the result.
+				</p>
+
+				<p class="disclaimer">
+					Matcha is not affiliated with Mojang AB or Microsoft. Minecraft is their trademark.
+				</p>
+			</section>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.page-inner {
+		padding-block: clamp(3rem, 8vh, 5rem) clamp(4rem, 10vh, 6rem);
+	}
+
+	.page-head {
+		max-width: 42rem;
+	}
+
+	.page-head h1 {
+		margin-top: 0.75rem;
+	}
+
+	.page-head .lede {
+		margin-top: 1.25rem;
+	}
+
+	.prose {
+		max-width: 40rem;
+		margin-top: 3rem;
+	}
+
+	.prose h2 {
+		font-family: var(--font-sans);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		margin-top: 2.5rem;
+	}
+
+	.prose h2:first-child {
+		margin-top: 0;
+	}
+
+	.prose p {
+		margin-top: 0.875rem;
+		color: var(--color-ink-muted);
+	}
+
+	.prose a {
+		color: var(--color-matcha-bright);
+	}
+
+	.prose a:hover {
+		text-decoration: underline;
+	}
+
+	.module-list {
+		display: grid;
+		gap: 0.5rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.module-list a {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		padding: 0.6875rem 0.875rem;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-base);
+		background-color: var(--color-surface);
+		color: inherit;
+		transition: border-color var(--duration-hover) var(--ease-quad-out);
+	}
+
+	.module-list a:hover {
+		border-color: var(--color-line-strong);
+		text-decoration: none;
+	}
+
+	.module-list code {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--color-matcha-bright);
+	}
+
+	.module-list span {
+		font-size: 0.8125rem;
+		color: var(--color-ink-muted);
+	}
+
+	.module-list em {
+		margin-left: auto;
+		font-style: normal;
+		font-size: 0.6875rem;
+		color: var(--color-ink-faint);
+	}
+
+	.disclaimer {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-line);
+		font-size: 0.8125rem;
+		color: var(--color-ink-faint);
+	}
+</style>

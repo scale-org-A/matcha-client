@@ -1,0 +1,17 @@
+services:
+  redis:
+    image: redis:latest
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 2s, retries: 20 }
+  server:
+    build: .
+    depends_on: { redis: { condition: service_healthy } }
+    environment:
+      LISTEN_ADDR: ":8443"
+      REDIS_ADDR: "redis:6379"
+      NODE_ID: "local-1"
+      TLS_CERT_FILE: "/certs/server.crt"
+      TLS_KEY_FILE: "/certs/server.key"
+    ports: ["8443:8443"]
+    volumes: ["./certs:/certs:ro"]
+    ulimits: { nofile: { soft: 100000, hard: 100000 } }

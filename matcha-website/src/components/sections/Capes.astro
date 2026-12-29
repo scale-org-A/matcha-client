@@ -1,0 +1,22 @@
+---
+/**
+ * The cosmetics beat: a row of capes that scrolls sideways for as long as you keep scrolling.
+ *
+ * Image optimization has to happen here (Astro's build-time getImage), which is why this wrapper
+ * exists at all -- the belt animation itself lives in CapesStage, a React island, and gets plain
+ * resolved src strings rather than ImageMetadata objects.
+ */
+import { getImage } from 'astro:assets';
+import { CAPES } from '../../data/capes';
+import { REPO_CONTRIBUTING } from '../../consts';
+import CapesStage from './CapesStage';
+
+const capes = await Promise.all(
+	CAPES.map(async (cape) => {
+		const image = await getImage({ src: cape.texture, width: 360, quality: 100 });
+		return { id: cape.id, name: cape.name, src: image.src };
+	}),
+);
+---
+
+<CapesStage client:load capes={capes} contributingHref={REPO_CONTRIBUTING} />

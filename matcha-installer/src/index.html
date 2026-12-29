@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matcha Client Installer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <canvas id="confetti-canvas"></canvas>
+
+      <header class="titlebar" data-tauri-drag-region>
+        <div class="titlebar-brand" data-tauri-drag-region>
+          <span class="titlebar-mark">&#127861;</span>
+          <span>Matcha Client Installer</span>
+        </div>
+        <div class="titlebar-controls">
+          <button class="titlebar-button" id="minimize-button" aria-label="Minimize">&#8211;</button>
+          <button class="titlebar-button close" id="close-button" aria-label="Close">&#10005;</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="logo-lockup" id="logo-lockup">
+          <div class="logo-mark" id="logo-mark">&#127861;</div>
+          <h1 id="logo-title">MATCHA CLIENT</h1>
+          <p class="success-subtitle" id="success-subtitle" hidden>You're all set. Launch the Minecraft launcher to play.</p>
+        </div>
+
+        <div class="info-panel" id="info-panel">
+          <div class="detail-row">
+            <span class="detail-label">Release channel</span>
+            <select class="channel-select" id="channel-select">
+              <option value="release">Release</option>
+              <option value="prerelease">Pre-release</option>
+            </select>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Install location</span>
+            <div class="path-control">
+              <span class="detail-value path" id="install-path" title="">&mdash;</span>
+              <button class="change-path-button" id="change-path-button">Change</button>
+            </div>
+          </div>
+
+          <label class="option-row" for="optifine-checkbox">
+            <input type="checkbox" id="optifine-checkbox" checked />
+            <span class="option-box"></span>
+            <span class="option-label">Install OptiFine</span>
+          </label>
+        </div>
+
+        <p class="error" id="error" hidden></p>
+        <p class="notice" id="notice" hidden></p>
+      </main>
+
+      <footer class="bottom-bar" id="bottom-bar">
+        <button class="install-button" id="install-button" disabled>
+          <span class="install-button-fill" id="install-button-fill"></span>
+          <span class="install-button-label" id="button-label">Loading&hellip;</span>
+        </button>
+        <button class="launch-button" id="launch-button" hidden>Launch Minecraft</button>
+      </footer>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

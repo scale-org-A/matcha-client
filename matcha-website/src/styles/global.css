@@ -1,0 +1,333 @@
+@import 'tailwindcss';
+
+/*
+  Matcha's web design system.
+
+  Colours and motion come from the client's own matchaclient.client.ui.Theme, so the site and the
+  application read as one product.
+
+  Two rules this file enforces deliberately:
+
+    1. No gradients. Every surface is a flat, solid fill. Depth comes from stacking solid values
+       and from scale, never from a ramp.
+    2. Very little on screen at once. The type scale is large and the spacing units are generous
+       because each scroll beat is meant to hold two or three elements, not a section's worth.
+*/
+
+@theme {
+	/* --- Surfaces ------------------------------------------------------------------------ */
+	/* Green-tinted near-blacks, not neutral greys. Flat fills only. */
+	--color-bg: #101410;
+	--color-bg-deep: #0b0e0b;
+	--color-surface: #1b1e1b;
+	--color-surface-2: #252925;
+	--color-surface-3: #2f342f;
+	--color-surface-4: #3a403a;
+
+	/* --- Brand --------------------------------------------------------------------------- */
+	--color-matcha: #7cb342;
+	--color-matcha-bright: #9ccc65;
+	--color-matcha-deep: #33691e;
+	--color-matcha-ink: #12210a;
+
+	/* --- Text ---------------------------------------------------------------------------- */
+	--color-ink: #f2f4f2;
+	--color-ink-muted: rgba(242, 244, 242, 0.588);
+	--color-ink-faint: rgba(242, 244, 242, 0.51);
+
+	/* --- Lines --------------------------------------------------------------------------- */
+	--color-line: rgba(255, 255, 255, 0.086);
+	--color-line-strong: rgba(255, 255, 255, 0.165);
+
+	/* --- Type ---------------------------------------------------------------------------- */
+	--font-display: var(--font-montserrat), system-ui, sans-serif;
+	--font-sans: var(--font-inter), system-ui, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+	/* --- Radii --------------------------------------------------------------------------- */
+	--radius-tight: 4px;
+	--radius-base: 8px;
+	--radius-lg: 14px;
+	--radius-xl: 24px;
+
+	/* --- Motion -------------------------------------------------------------------------- */
+	/* Curves and durations from Theme's Transition constants. */
+	--ease-quad-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+	--ease-cubic-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+	--ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	--duration-hover: 110ms;
+	--duration-fade: 180ms;
+	--duration-control: 240ms;
+	--duration-panel: 260ms;
+}
+
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+		background-color: var(--color-bg);
+	}
+
+	body {
+		margin: 0;
+		background-color: var(--color-bg);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+		overflow-x: hidden;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		margin: 0;
+		text-wrap: balance;
+	}
+
+	p {
+		margin: 0;
+		text-wrap: pretty;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	img,
+	svg,
+	video,
+	canvas {
+		display: block;
+		max-width: 100%;
+	}
+
+	button {
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: none;
+		cursor: pointer;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-matcha-bright);
+		outline-offset: 3px;
+		border-radius: var(--radius-tight);
+	}
+
+	::selection {
+		background: var(--color-matcha);
+		color: var(--color-matcha-ink);
+	}
+
+	@supports selector(::-webkit-scrollbar) {
+		::-webkit-scrollbar {
+			width: 10px;
+		}
+
+		::-webkit-scrollbar-track {
+			background: var(--color-bg-deep);
+		}
+
+		::-webkit-scrollbar-thumb {
+			background: var(--color-surface-3);
+			border: 3px solid var(--color-bg-deep);
+			border-radius: 99px;
+		}
+	}
+}
+
+@layer components {
+	/* --- Layout -------------------------------------------------------------------------- */
+
+	.shell {
+		width: 100%;
+		max-width: 72rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+
+	@media (min-width: 768px) {
+		.shell {
+			padding-inline: 2.5rem;
+		}
+	}
+
+	/* A narrow measure for the big single statements each beat is built around. */
+	.statement {
+		max-width: 30rem;
+	}
+
+	/* --- Type -------------------------------------------------------------------------- */
+
+	/* The headline size for scroll beats: large enough that one line is the whole screen. */
+	.beat-title {
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: clamp(2.25rem, 6.5vw, 4.5rem);
+		line-height: 0.98;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.beat-sub {
+		margin-top: 1.25rem;
+		font-size: clamp(1rem, 1.6vw, 1.1875rem);
+		line-height: 1.5;
+		color: var(--color-ink-muted);
+		text-wrap: pretty;
+	}
+
+	.eyebrow {
+		font-family: var(--font-sans);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--color-matcha-bright);
+	}
+
+	/* A page header's headline, one step down from a beat-title -- used on ordinary content
+	   pages (About, Blog) rather than the pinned scroll beats. */
+	.display-2 {
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: clamp(2rem, 5vw, 3.25rem);
+		line-height: 1.02;
+		letter-spacing: -0.03em;
+	}
+
+	/* A page header's lead paragraph. */
+	.lede {
+		font-size: clamp(1rem, 1.6vw, 1.1875rem);
+		line-height: 1.55;
+		color: var(--color-ink-muted);
+	}
+
+	/* --- Buttons ------------------------------------------------------------------------- */
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.875rem 1.625rem;
+		border-radius: 99px;
+		font-weight: 600;
+		font-size: 0.9375rem;
+		white-space: nowrap;
+		transition:
+			background-color var(--duration-hover) var(--ease-quad-out),
+			border-color var(--duration-hover) var(--ease-quad-out),
+			color var(--duration-hover) var(--ease-quad-out),
+			transform var(--duration-hover) var(--ease-quad-out);
+	}
+
+	.btn:active {
+		transform: scale(0.98);
+	}
+
+	.btn-primary {
+		background-color: var(--color-matcha);
+		color: var(--color-matcha-ink);
+	}
+
+	.btn-primary:hover {
+		background-color: var(--color-matcha-bright);
+	}
+
+	.btn-ghost {
+		border: 1px solid var(--color-line-strong);
+		color: var(--color-ink);
+	}
+
+	.btn-ghost:hover {
+		border-color: var(--color-ink-faint);
+		background-color: var(--color-surface);
+	}
+
+	/* A text-only link button, for the quieter of two actions. */
+	.btn-text {
+		padding: 0.875rem 0.5rem;
+		color: var(--color-matcha-bright);
+	}
+
+	.btn-text:hover {
+		color: var(--color-ink);
+	}
+}
+
+@layer components {
+	/* --- Logo ---------------------------------------------------------------------------- */
+
+	.matcha-mark {
+		flex-shrink: 0;
+	}
+
+	/* The client pulses the sheen on a slow sine; this is the same idea in CSS. */
+	.mark-sheen {
+		opacity: 0.5;
+	}
+
+	.is-animated .mark-sheen {
+		animation: mark-breathe 5.5s ease-in-out infinite;
+	}
+
+	@keyframes mark-breathe {
+		0%,
+		100% {
+			opacity: 0.35;
+		}
+		50% {
+			opacity: 1;
+		}
+	}
+}
+
+@layer utilities {
+	/* One-time reveal for static content (the blog list), applied by useReveal and independent of
+	   the pinned-scroll GSAP timelines. Starts hidden only when JS is present -- see useReveal for
+	   why the hook adds this class itself rather than it living on the element by default. */
+	.reveal-init {
+		opacity: 0;
+		transform: translateY(24px);
+		transition:
+			opacity 620ms var(--ease-cubic-out),
+			transform 620ms var(--ease-cubic-out);
+	}
+
+	.reveal-init.is-visible {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+
+	.reveal-init {
+		opacity: 1;
+		transform: none;
+	}
+}

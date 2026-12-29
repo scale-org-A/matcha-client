@@ -1,0 +1,250 @@
+---
+/**
+ * The site's titlebar.
+ *
+ * Deliberately full-width and square-cornered, mirroring the installer's custom titlebar
+ * (matcha-installer/src/styles.css .titlebar) rather than the floating rounded pill most
+ * marketing sites use. The site is meant to read as the application's chrome.
+ */
+import Logo from './Logo';
+import { BLOG_HREF, NAV_LINKS, REPO_RELEASES, SITE_BASE } from '../consts';
+
+const path = Astro.url.pathname;
+---
+
+<header class="titlebar" data-titlebar>
+	<div class="shell titlebar-inner">
+		<a href={SITE_BASE} class="brand" aria-label="Matcha Client home">
+			<Logo size={26} />
+			<span class="brand-word">MATCHA CLIENT</span>
+		</a>
+
+		<nav class="nav-links" aria-label="Main">
+			{
+				NAV_LINKS.map((link) => {
+					// Blog is the only nav entry with sub-pages, so it stays marked while inside them.
+					const isCurrent = link.href === BLOG_HREF ? path.startsWith(BLOG_HREF) : false;
+
+					return (
+						<a href={link.href} class="nav-link" aria-current={isCurrent ? 'page' : undefined}>
+							{link.label}
+						</a>
+					);
+				})
+			}
+		</nav>
+
+		<div class="titlebar-actions">
+			<a href={REPO_RELEASES} class="btn btn-primary btn-sm">
+				Download
+			</a>
+
+			<button class="menu-toggle" data-menu-toggle aria-expanded="false" aria-label="Open menu">
+				<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+					<path
+						d="M2 4.5h14M2 9h14M2 13.5h14"
+						stroke="currentColor"
+						stroke-width="1.6"
+						stroke-linecap="round"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<!-- Mobile sheet. Hidden from the a11y tree until opened. -->
+	<div class="mobile-sheet" data-mobile-sheet hidden>
+		{NAV_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+	</div>
+</header>
+
+<script>
+	// Add a border and blur once the page has scrolled off the top, so the bar reads as floating
+	// over content rather than being part of the hero.
+	const bar = document.querySelector('[data-titlebar]');
+
+	if (bar) {
+		const sync = () => bar.classList.toggle('is-stuck', window.scrollY > 8);
+
+		// The first call reflects wherever the browser's scroll restoration has landed, which can
+		// be non-zero for a frame on reload -- transitioning the border in only to immediately
+		// transition it back out. Applying that first state without the transition keeps it a jump
+		// cut instead of a flash.
+		(bar as HTMLElement).style.transition = 'none';
+		sync();
+		(bar as HTMLElement).offsetHeight;
+		(bar as HTMLElement).style.transition = '';
+
+		window.addEventListener('scroll', sync, { passive: true });
+	}
+
+	// Mobile menu.
+	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+	const sheet = document.querySelector<HTMLElement>('[data-mobile-sheet]');
+
+	if (toggle && sheet) {
+		toggle.addEventListener('click', () => {
+			const open = toggle.getAttribute('aria-expanded') === 'true';
+
+			toggle.setAttribute('aria-expanded', String(!open));
+			sheet.hidden = open;
+		});
+
+		// Any navigation closes the sheet.
+		sheet.addEventListener('click', (event) => {
+			if ((event.target as HTMLElement).tagName === 'A') {
+				toggle.setAttribute('aria-expanded', 'false');
+				sheet.hidden = true;
+			}
+		});
+	}
+</script>
+
+<style>
+	.titlebar {
+		position: sticky;
+		top: 0;
+		z-index: 60;
+		background-color: color-mix(in srgb, var(--color-bg) 82%, transparent);
+		border-bottom: 1px solid transparent;
+		transition:
+			border-color var(--duration-fade) var(--ease-quad-out),
+			backdrop-filter var(--duration-fade) var(--ease-quad-out);
+	}
+
+	.titlebar.is-stuck {
+		border-bottom-color: var(--color-line);
+		backdrop-filter: blur(14px) saturate(140%);
+	}
+
+	.titlebar-inner {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		height: 60px;
+	}
+
+	/* --- Brand ------------------------------------------------------------------------- */
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5625rem;
+		margin-right: auto;
+	}
+
+	/* 0.08em matches the letter-spacing the client sets on its own wordmark. */
+	.brand-word {
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		color: var(--color-ink);
+	}
+
+	/* --- Links ------------------------------------------------------------------------- */
+
+	.nav-links {
+		display: none;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.nav-link {
+		position: relative;
+		padding: 0.4375rem 0.75rem;
+		border-radius: var(--radius-tight);
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: var(--color-ink-muted);
+		transition: color var(--duration-hover) var(--ease-quad-out);
+	}
+
+	.nav-link:hover,
+	.nav-link[aria-current='page'] {
+		color: var(--color-ink);
+	}
+
+	/* A short brand-coloured underline on hover, echoing the client's selected-row treatment. */
+	.nav-link::after {
+		content: '';
+		position: absolute;
+		left: 0.75rem;
+		right: 0.75rem;
+		bottom: 0.125rem;
+		height: 1.5px;
+		border-radius: 2px;
+		background-color: var(--color-matcha-bright);
+		transform: scaleX(0);
+		transition: transform var(--duration-hover) var(--ease-quad-out);
+	}
+
+	.nav-link:hover::after,
+	.nav-link[aria-current='page']::after {
+		transform: scaleX(1);
+	}
+
+	/* --- Actions ----------------------------------------------------------------------- */
+
+	.titlebar-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.btn-sm {
+		padding: 0.5rem 0.9375rem;
+		font-size: 0.8125rem;
+	}
+
+	.menu-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 34px;
+		height: 34px;
+		border-radius: var(--radius-tight);
+		color: var(--color-ink-muted);
+		transition:
+			background-color var(--duration-hover) var(--ease-quad-out),
+			color var(--duration-hover) var(--ease-quad-out);
+	}
+
+	.menu-toggle:hover {
+		background-color: var(--color-surface-2);
+		color: var(--color-ink);
+	}
+
+	/* --- Mobile sheet ------------------------------------------------------------------ */
+
+	.mobile-sheet {
+		display: flex;
+		flex-direction: column;
+		border-top: 1px solid var(--color-line);
+		background-color: var(--color-surface);
+		padding: 0.5rem;
+	}
+
+	.mobile-sheet a {
+		padding: 0.75rem 1rem;
+		border-radius: var(--radius-base);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		color: var(--color-ink-muted);
+	}
+
+	.mobile-sheet a:hover {
+		background-color: var(--color-surface-2);
+		color: var(--color-ink);
+	}
+
+	@media (min-width: 900px) {
+		.nav-links {
+			display: flex;
+		}
+
+		.menu-toggle,
+		.mobile-sheet {
+			display: none;
+		}
+	}
+</style>

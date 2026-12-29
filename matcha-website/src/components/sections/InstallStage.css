@@ -1,0 +1,402 @@
+.install {
+	height: calc(100svh + 2400px);
+	background-color: var(--color-bg-deep);
+}
+
+.install-pin {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 100svh;
+	overflow: hidden;
+}
+
+.install-inner {
+	display: grid;
+	gap: clamp(2.5rem, 6vw, 5rem);
+	align-items: center;
+	width: 100%;
+}
+
+/* --- Copy -------------------------------------------------------------------------- */
+
+.install-copy {
+	max-width: 32rem;
+}
+
+.install-title {
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: clamp(1.875rem, 4.4vw, 3rem);
+	line-height: 1;
+	letter-spacing: -0.035em;
+}
+
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	font-size: clamp(1rem, 1.7vw, 1.1875rem);
+	color: var(--color-ink-muted);
+	opacity: 0;
+}
+
+.step-num {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 1.75rem;
+	height: 1.75rem;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: bold;
+	border: var(--color-ink-muted) 1.5px solid;
+	border-radius: 16rem;
+	color: var(--color-ink-muted);
+}
+
+.install-note {
+	margin-top: 2.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--color-line);
+	font-size: 0.8125rem;
+	color: var(--color-ink-faint);
+}
+
+/* --- The installer window ---------------------------------------------------------- */
+/* Ported from matcha-installer/src/styles.css. Sizes are in em so the whole window scales
+   from one font-size, which is what lets it stay crisp and responsive. */
+
+.installer {
+	width: min(21rem, 76vw);
+	font-size: clamp(11px, 1.05vw, 14px);
+	font-family: var(--font-sans);
+	line-height: 1.5;
+	color: var(--color-ink);
+	background-color: #101410;
+	border: 1px solid var(--color-line);
+	border-radius: 0.75em;
+	overflow: hidden;
+	box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+
+	opacity: var(--window-in, 0);
+	transform: translateY(calc((1 - var(--window-in, 0)) * 22px));
+	transition:
+		opacity 500ms var(--ease-quad-out),
+		transform 600ms var(--ease-cubic-out);
+}
+
+.titlebar {
+	height: 2.85em;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 0.7em 0 1em;
+	background-color: #101410;
+}
+
+.titlebar-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.57em;
+	font-size: 0.93em;
+	color: var(--color-ink-muted);
+}
+
+.titlebar-controls {
+	display: flex;
+	gap: 0.14em;
+	color: var(--color-ink-faint);
+}
+
+.titlebar-button {
+	width: 2.28em;
+	height: 2em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.43em;
+	font-size: 0.93em;
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.57em;
+	padding: 0.85em 2.28em 1.7em;
+}
+
+.logo-lockup {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.7em;
+	text-align: center;
+}
+
+.logo-mark {
+	font-size: 3.15em;
+	line-height: 1;
+	filter: drop-shadow(0 0 22px rgba(156, 204, 101, calc(0.4 + var(--done, 0) * 0.15)));
+	transform: scale(calc(1 + var(--done, 0) * 0.08));
+	transition:
+		filter 300ms ease,
+		transform 300ms ease;
+}
+
+.logo-lockup h1 {
+	margin: 0;
+	font-size: 1.36em;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	/* Turns brand green on success, as in the app. */
+	color: color-mix(in srgb, var(--color-matcha-bright) calc(var(--done, 0) * 100%), #f2f4f2);
+	transition: color 300ms ease;
+}
+
+.success-subtitle {
+	margin: 0;
+	font-size: 0.89em;
+	color: var(--color-ink-muted);
+	opacity: var(--done, 0);
+	transition: opacity 300ms ease;
+}
+
+.info-panel {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 0.85em;
+	background-color: #1b1e1b;
+	border: 1px solid var(--color-line);
+	border-radius: 0.71em;
+	padding: 1em 1.14em;
+
+	/* Clears once the install starts, matching .is-fading in the app. */
+	opacity: calc(1 - var(--panel-out, 0));
+	transform: translateY(calc(var(--panel-out, 0) * -6px));
+	transition:
+		opacity 400ms ease,
+		transform 400ms ease;
+}
+
+.detail-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.85em;
+}
+
+.detail-label {
+	font-size: 0.86em;
+	color: var(--color-ink-muted);
+	flex-shrink: 0;
+}
+
+.channel-select {
+	display: inline-block;
+	border: 1px solid var(--color-line);
+	background-color: #252925;
+	border-radius: 0.43em;
+	padding: 0.36em 1.85em 0.36em 0.71em;
+	font-size: 0.89em;
+	font-weight: 500;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b93a7' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.71em center;
+
+	/* Highlights as it is set. */
+	border-color: color-mix(
+		in srgb,
+		var(--color-matcha) calc(var(--channel, 0) * 60%),
+		rgba(255, 255, 255, 0.09)
+	);
+	transition: border-color 300ms var(--ease-quad-out);
+}
+
+.path-control {
+	display: flex;
+	align-items: center;
+	gap: 0.57em;
+	min-width: 0;
+}
+
+.detail-value.path {
+	font-family: var(--font-mono);
+	font-size: 0.82em;
+	color: var(--color-ink-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	/* Types itself in as the step lands. */
+	max-width: calc(var(--path, 0) * 9em);
+	transition: max-width 500ms var(--ease-cubic-out);
+}
+
+.change-path-button {
+	border: 1px solid var(--color-line);
+	background-color: #252925;
+	border-radius: 0.43em;
+	padding: 0.36em 0.71em;
+	font-size: 0.82em;
+	font-weight: 500;
+	flex-shrink: 0;
+}
+
+.option-row {
+	display: flex;
+	align-items: center;
+	gap: 0.71em;
+	padding-top: 0.85em;
+	margin-top: 0.14em;
+	border-top: 1px solid var(--color-line);
+}
+
+.option-box {
+	position: relative;
+	width: 1.28em;
+	height: 1.28em;
+	flex-shrink: 0;
+	border-radius: 0.36em;
+	border: 1.5px solid var(--color-line);
+	background-color: color-mix(in srgb, var(--color-matcha) calc(var(--tick, 0) * 100%), #1b1e1b);
+	border-color: color-mix(
+		in srgb,
+		var(--color-matcha) calc(var(--tick, 0) * 100%),
+		rgba(255, 255, 255, 0.09)
+	);
+	transition:
+		background-color 200ms var(--ease-quad-out),
+		border-color 200ms var(--ease-quad-out);
+}
+
+/* The app's tick: a rotated L drawn from two borders. */
+.option-box::after {
+	content: '';
+	position: absolute;
+	left: 0.36em;
+	top: 0.07em;
+	width: 0.36em;
+	height: 0.64em;
+	border: solid #ffffff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg) scale(var(--tick, 0));
+	opacity: var(--tick, 0);
+	transition:
+		opacity 160ms var(--ease-quad-out),
+		transform 240ms var(--ease-back-out);
+}
+
+.option-label {
+	font-size: 0.93em;
+}
+
+.bottom-bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1em 1.7em;
+	border-top: 1px solid var(--color-line);
+}
+
+.install-button {
+	position: relative;
+	width: 100%;
+	border-radius: 0.57em;
+	padding: 0.71em 2.28em;
+	font-size: 0.96em;
+	font-weight: 600;
+	text-align: center;
+	overflow: hidden;
+	isolation: isolate;
+
+	/* Dark track while progressing, brand green before it starts -- the app's two states. */
+	background-color: color-mix(in srgb, #252925 calc(min(var(--fill, 0) * 400, 100) * 1%), #7cb342);
+	box-shadow: 0 0 16px 2px rgba(156, 204, 101, calc(0.55 * (1 - min(var(--fill, 0) * 400, 1))));
+
+	/* Fades out as the launch button takes over, as in the app. */
+	opacity: calc(1 - var(--launch, 0));
+	transform: translateY(calc(var(--launch, 0) * 6px)) scale(calc(1 - var(--launch, 0) * 0.02));
+	transition:
+		opacity 400ms ease,
+		transform 400ms ease;
+}
+
+/* The glowing green fill, clipped inside the button. */
+.install-button-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	z-index: 1;
+	width: calc(var(--fill, 0) * 100%);
+	background-color: var(--color-matcha);
+	box-shadow: 0 0 16px 2px rgba(156, 204, 101, 0.55);
+}
+
+.install-button-label {
+	position: relative;
+	z-index: 2;
+	color: color-mix(in srgb, #12210a calc((1 - min(var(--fill, 0) * 400, 1)) * 100%), #f2f4f2);
+	font-variant-numeric: tabular-nums;
+}
+
+.launch-button {
+	position: absolute;
+	inset: 1em 1.7em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.57em;
+	padding: 0.71em 2.28em;
+	font-size: 0.96em;
+	font-weight: 600;
+	background-color: var(--color-matcha);
+	box-shadow: 0 0 10px rgba(156, 204, 101, 0.3);
+	color: var(--color-matcha-ink);
+
+	opacity: var(--launch, 0);
+	transform: translateY(calc((1 - var(--launch, 0)) * 6px)) scale(calc(0.98 + var(--launch, 0) * 0.02));
+	transition:
+		opacity 400ms ease,
+		transform 400ms ease;
+}
+
+@media (min-width: 900px) {
+	.install-inner {
+		grid-template-columns: 1fr auto;
+	}
+}
+
+.install.is-reduced {
+	height: auto;
+}
+
+.install.is-reduced .install-pin {
+	position: static;
+	height: auto;
+	padding-block: clamp(4rem, 10vh, 7rem);
+}
+
+.install.is-reduced .step {
+	opacity: 1;
+}
+
+/* Shown in its finished state, with nothing mid-transition. */
+.install.is-reduced .installer {
+	opacity: 1;
+	transform: none;
+}
+
+.install.is-reduced .launch-button {
+	display: none;
+}

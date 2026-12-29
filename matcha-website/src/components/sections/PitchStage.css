@@ -1,0 +1,426 @@
+.pitch {
+	height: calc(100svh + 5600px);
+	background-color: var(--color-bg);
+}
+
+.pitch-pin {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 100svh;
+	overflow: hidden;
+}
+
+/* --- The scene --------------------------------------------------------------------- */
+
+/* Full bleed, 16:9. The scene is the screen, not a diagram sitting on it. */
+.stage-art {
+	grid-area: 1 / 1;
+	width: 100%;
+	height: 100%;
+	display: grid;
+	place-items: center;
+}
+
+.scene {
+	position: relative;
+	width: 100%;
+	max-width: calc(100svh * 16 / 9);
+	aspect-ratio: 16 / 9;
+	/* Establishes a query container so descendants can size and position themselves in cqw/cqh --
+	   percentages inside `transform: translate()` resolve against the moving element's own box,
+	   not this container, which is what made the drag distance collapse to a few pixels. */
+	container-type: size;
+	container-name: scene;
+}
+
+.screen {
+	position: absolute;
+	inset: 5% 2.7%;
+	overflow: hidden;
+	/* cqw, not a fixed rem: the original SVG's rx="18" on a 1024-wide viewBox scaled with the
+	   whole scene as it grew or shrank, so the radius has to scale here too or it reads as
+	   nearly-square corners at large viewport widths (rx values below are all this same
+	   conversion: original-rx / 1024 * 100). */
+	border-radius: 1.76cqw;
+	background-color: #0b0e0b;
+	border: 2px solid var(--color-line-strong);
+	opacity: 1;
+}
+
+.screen-video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center center;
+}
+
+/* --- The mods ---------------------------------------------------------------------- */
+
+/* Each waits its turn: --mods-in sweeps 0 to 1 across the beat, and an element only starts
+   once the sweep reaches its own slot. */
+.hud-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	align-items: stretch;
+	margin: 1rem;
+}
+
+.hud-el {
+	border-radius: 4px;
+	z-index: 1;
+	
+	--local: clamp(0, (var(--mods-in, 0) - var(--slot)) * 8, 1);
+	opacity: var(--local);
+
+	padding: 6px 18px;
+
+	font-size: clamp(0.75rem, calc(var(--hud-h, 1.2rem) - 0.45rem), 1.4rem);
+	background-color: rgba(11, 14, 11, 0.72);
+	border: 1.5px solid rgba(255, 255, 255, 0.13);
+
+	width: max-content;
+}
+
+/* The FPS mod, growing 4x to make its point once the panel has closed. Font-size rather than
+   a transform: scale, so it pushes the rest of the stack down in flow instead of overlapping it. */
+.hud-el-fps {
+	font-size: calc(clamp(0.75rem, calc(var(--hud-h, 1.2rem) - 0.45rem), 1.4rem) * var(--fps-scale, 1));
+}
+
+/* --- The keystrokes block ---------------------------------------------------------- */
+
+/* Travels between the two corners named on the wrapper. The lift and the brighter plate make
+   the pick-up read as a pick-up rather than a slide. */
+.keys {
+	position: absolute;
+	z-index: 3;
+	left: var(--from-x);
+	top: var(--from-y);
+	width: 10.9%;
+	/* `%` inside `translate()` resolves against this element's own box, not the scene -- so the
+	   travel distance has to be expressed in container query units (percent of .scene's own size,
+	   via container-type: size on .scene) instead, or the block barely moves at all. */
+	--tx: calc((var(--to-x-cqw, 0) - var(--from-x-cqw, 0)) * var(--travel, 0) * 1cqw);
+	--ty: calc((var(--to-y-cqh, 0) - var(--from-y-cqh, 0)) * var(--travel, 0) * 1cqh);
+	transform: translate(var(--tx), calc(var(--ty) - var(--grab, 0) * 16px));
+	opacity: clamp(0, (var(--mods-in, 0) - 0.1) * 4, 1);
+}
+
+.key-plate {
+	position: absolute;
+	inset: -8.5% -8.5% -8.5% -8.5%;
+	border-radius: 0.98cqw;
+	background-color: rgba(11, 14, 11, calc(0.42 + var(--grab, 0) * 0.34));
+	border: 2.5px solid rgba(156, 204, 101, calc(var(--grab, 0) * 0.6));
+}
+
+/* The whole cluster grows with the key-size slider. */
+.key-rows {
+	position: relative;
+	aspect-ratio: 140 / 116;
+	transform: scale(calc(1 + var(--v-size, 0) * 0.16));
+	transform-origin: 50% 50%;
+	transition: transform 420ms var(--ease-cubic-out);
+}
+
+.key {
+	position: absolute;
+	border-radius: 0.49cqw;
+	background-color: rgba(11, 14, 11, 0.78);
+	border: 1.5px solid rgba(255, 255, 255, 0.17);
+}
+
+/* W stays lit, so the block reads as live rather than decorative. */
+.key-w {
+	left: 35%;
+	top: 0;
+	width: 30%;
+	height: 36.2%;
+	background-color: rgba(242, 244, 242, 0.82) !important;
+	transform: translateY(calc(var(--v-gap, 0) * -14px));
+	transition: transform 420ms var(--ease-cubic-out);
+}
+
+/* The gap slider pushes the outer keys apart, which is exactly what the real setting does. */
+.key-a {
+	left: 0;
+	top: 42.2%;
+	width: 30%;
+	height: 36.2%;
+	transform: translateX(calc(var(--v-gap, 0) * -14px));
+	transition: transform 420ms var(--ease-cubic-out);
+}
+
+.key-s {
+	left: 35%;
+	top: 42.2%;
+	width: 30%;
+	height: 36.2%;
+}
+
+.key-d {
+	left: 70%;
+	top: 42.2%;
+	width: 30%;
+	height: 36.2%;
+	transform: translateX(calc(var(--v-gap, 0) * 14px));
+	transition: transform 420ms var(--ease-cubic-out);
+}
+
+.key-space {
+	left: 0;
+	top: 84.5%;
+	width: 100%;
+	height: 15.5%;
+	transform: translateY(calc(var(--v-gap, 0) * 14px));
+	transition: transform 420ms var(--ease-cubic-out);
+}
+
+.key-cps {
+	position: absolute;
+	left: 50%;
+	bottom: -22%;
+	transform: translateX(-50%);
+	color: var(--color-matcha-bright);
+	font-family: var(--font-mono);
+	font-size: clamp(0.5rem, 1.4cqi, 0.9rem);
+	opacity: var(--v-cps, 0);
+	transition: opacity 260ms var(--ease-quad-out);
+	white-space: nowrap;
+}
+
+/* --- Drag furniture ---------------------------------------------------------------- */
+
+/* The guides track the block's live centre, so they read as snapping to it. */
+.guide {
+	position: absolute;
+	z-index: 2;
+	background-color: var(--color-matcha-bright);
+	opacity: calc(var(--grab, 0) * 0.7);
+	transition: opacity 220ms var(--ease-quad-out);
+}
+
+.guide-v {
+	left: calc(var(--from-x) + (var(--to-x) - var(--from-x)) * var(--travel, 0) + 7%);
+	top: 4.8%;
+	bottom: 4.8%;
+	width: 1.5px;
+	background-image: linear-gradient(var(--color-matcha-bright) 50%, transparent 50%);
+	background-size: 1.5px 12px;
+	background-color: transparent;
+}
+
+.guide-h {
+	top: calc(var(--from-y) + (var(--to-y) - var(--from-y)) * var(--travel, 0) + 10%);
+	left: 2.7%;
+	right: 2.7%;
+	height: 1.5px;
+	background-image: linear-gradient(90deg, var(--color-matcha-bright) 50%, transparent 50%);
+	background-size: 12px 1.5px;
+	background-color: transparent;
+}
+
+.cursor {
+	position: absolute;
+	z-index: 4;
+	color: var(--color-ink);
+	opacity: var(--cursor-in, 0);
+	/* Rides over the block's lower-right area while carrying it -- 112px/74px in the original
+	   1024x576 reference space, i.e. 10.9%/12.8% of the scene, matching the block's own corner
+	   rather than a point outside it (the previous +1.5% pushed it past the block's right edge). */
+	left: calc(var(--from-x) + (var(--to-x) - var(--from-x)) * var(--travel, 0) + 10.9%);
+	top: calc(
+		var(--from-y) + (var(--to-y) - var(--from-y)) * var(--travel, 0) + 12.8% - var(--grab, 0) * 16px
+	);
+	transition: opacity 260ms var(--ease-quad-out);
+}
+
+/* --- Settings panel ---------------------------------------------------------------- */
+
+/* Opens on the left, opposite the corner the block was just dropped into. */
+.panel {
+	position: absolute;
+	z-index: 2;
+	left: 7.4%;
+	top: 26%;
+	width: min(34.2%, 36rem);
+	padding: 16px;
+	border-radius: 1.37cqw;
+	background-color: #1b1e1b;
+	border: 1.5px solid var(--color-line-strong);
+	transform: scale(calc(0.95 + var(--panel-in, 0) * 0.05));
+	transform-origin: 0 0;
+	opacity: var(--panel-in, 0);
+	transition:
+		opacity 340ms var(--ease-quad-out),
+		transform 420ms var(--ease-cubic-out);
+}
+
+.panel-title {
+	margin: 0 0 1.4rem;
+	color: var(--color-ink);
+	font-family: var(--font-sans);
+	font-size: clamp(0.75rem, 1.6cqi, 1.35rem);
+	font-weight: 600;
+}
+
+.setting {
+	margin-top: 1.6rem;
+	/* Each control's own value, so one rule covers both sliders. */
+	--v: var(--v-size, 0);
+}
+
+.setting.is-gap {
+	--v: var(--v-gap, 0);
+}
+
+.setting-label {
+	display: block;
+	margin-bottom: 0.6rem;
+	color: var(--color-ink-muted);
+	font-family: var(--font-sans);
+	font-size: clamp(0.6rem, 1.3cqi, 1rem);
+}
+
+.track {
+	position: relative;
+	height: 7px;
+	border-radius: 3.5px;
+	background-color: rgba(255, 255, 255, 0.1);
+}
+
+.track-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: calc(var(--v) * 100%);
+	border-radius: 3.5px;
+	background-color: var(--color-matcha);
+	transition: width 420ms var(--ease-cubic-out);
+}
+
+.knob {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--v) * 100%);
+	width: 1.15rem;
+	height: 1.15rem;
+	border-radius: 50%;
+	background-color: #ffffff;
+	transform: translate(-50%, -50%);
+	transition: left 420ms var(--ease-cubic-out);
+}
+
+/* --- Counter ----------------------------------------------------------------------- */
+
+.fps-counter {
+	position: absolute;
+	z-index: 5;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	opacity: var(--fps-in, 0);
+	transition: opacity 380ms var(--ease-quad-out);
+}
+
+.fps-big {
+	margin: 0;
+	color: var(--color-ink);
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: clamp(2.5rem, 11cqi, 8rem);
+	letter-spacing: -0.04em;
+	line-height: 1;
+}
+
+.fps-label {
+	margin: 0.5rem 0 0;
+	color: var(--color-matcha-bright);
+	font-family: var(--font-sans);
+	font-size: clamp(0.6rem, 1.5cqi, 1.25rem);
+	font-weight: 600;
+	letter-spacing: 0.26em;
+}
+
+/* --- Copy -------------------------------------------------------------------------- */
+
+/* Lifted well clear of the floor: at the old offset the type sat too low under the scene. */
+.pitch-copy {
+	grid-area: 1 / 1;
+	position: relative;
+	/* Well above the scene: the scene is many individually-positioned divs rather than the single
+	   SVG unit the original design painted (which made a bare z-index: 1 enough), so the caption
+	   needs a z-index it cannot lose to any of the scene's own layered pieces. */
+	z-index: 10;
+	display: grid;
+	place-items: end center;
+	width: 100%;
+	height: 100%;
+	padding-bottom: clamp(3.5rem, 11vh, 7rem);
+	text-align: center;
+	pointer-events: none;
+}
+
+.pitch-line {
+	grid-area: 1 / 1;
+	max-width: 34rem;
+	opacity: 0;
+}
+
+.pitch-line .beat-title {
+	font-size: clamp(1.875rem, 4.4vw, 3rem);
+	text-shadow: 0 2px 30px rgba(16, 20, 16, 0.95);
+}
+
+.pitch-line .beat-sub {
+	max-width: 30rem;
+	margin-inline: auto;
+	text-shadow: 0 1px 20px rgba(16, 20, 16, 0.95);
+}
+
+@media (max-height: 760px) {
+	.scene {
+		max-width: min(32rem, 76vw);
+		transform: translateY(-14%);
+	}
+}
+
+.pitch.is-reduced {
+	height: auto;
+}
+
+.pitch.is-reduced .pitch-pin {
+	position: static;
+	display: block;
+	height: auto;
+	padding-block: clamp(4rem, 10vh, 7rem);
+}
+
+/* The scene is a sequence; with nothing to play it says nothing, so the copy stands alone. */
+.pitch.is-reduced .stage-art {
+	display: none;
+}
+
+.pitch.is-reduced .pitch-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 3rem;
+	height: auto;
+	padding-bottom: 0;
+	text-align: left;
+}
+
+.pitch.is-reduced .pitch-line {
+	grid-area: auto;
+	opacity: 1;
+}
+
+.pitch.is-reduced .pitch-line .beat-sub {
+	margin-inline: 0;
+}
